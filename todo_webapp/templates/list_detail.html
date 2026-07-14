@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ task_list.name }} — Logline{% endblock %}
+{% block content %}
+<a href="{{ url_for('dashboard') }}" class="back-link"><i class="bi bi-arrow-left"></i> All lists</a>
+
+<h1>{{ task_list.name }}</h1>
+<div class="collab-list">
+    {% for c in task_list.collaborators() %}
+        <span class="collab-chip"><i class="bi bi-person"></i> {{ c.display_name }}{% if c.id == task_list.owner_id %} (owner){% endif %}</span>
+    {% endfor %}
+</div>
+
+<div class="card" style="margin: 24px 0;">
+    <form method="POST" action="{{ url_for('new_task', list_id=task_list.id) }}">
+        <div class="form-group">
+            <label for="text">New task</label>
+            <input type="text" id="text" name="text" placeholder="What needs doing?" required>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="flex:1;">
+                <label for="due_date">Due date (optional)</label>
+                <input type="date" id="due_date" name="due_date">
+            </div>
+            <div class="form-group" style="flex:1;">
+                <label for="due_time">Due time</label>
+                <input type="time" id="due_time" name="due_time">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add task</button>
+    </form>
+</div>
+
+{% if tasks %}
+    {% for task in tasks %}
+    <div class="log-entry status-{{ task.status() }}">
+        <form method="POST" action="{{ url_for('toggle_task', task_id=task.id) }}">
+            <input type="checkbox" class="log-check" onchange="this.form.submit()" {% if task.done %}checked{% endif %}>
+        </form>
+
+        <div class="log-text" id="text-{{ task.id }}">{{ task.text }}</div>
+
+        {% if task.due_at %}
+        <div class="log-due"><i class="bi bi-clock"></i> {{ task.due_at.strftime('%d %b, %H:%M') }}</div>
+        {% endif %}
+
+        <div class="log-actions">
+            <button class="btn btn-icon" onclick="document.getElementById('edit-{{ task.id }}').classList.toggle('open')">
+                <i class="bi bi-pencil"></i>
+            </button>
+            <form method="POST" action="{{ url_for('delete_task', task_id=task.id) }}">
+                <button type="submit" class="btn btn-icon danger"><i class="bi bi-trash3"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-{{ task.id }}" class="card edit-panel" style="display:none; margin: -4px 0 14px;">
+        <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}">
+            <div class="form-group">
+                <label>Edit task</label>
+                <input type="text" name="text" value="{{ task.text }}">
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="flex:1;">
+                    <label>Due date</label>
+                    <input type="date" name="due_date" value="{{ task.due_at.strftime('%Y-%m-%d') if task.due_at else '' }}">
+                </div>
+                <div class="form-group" style="flex:1;">
+                    <label>Due time</label>
+                    <input type="time" name="due_time" value="{{ task.due_at.strftime('%H:%M') if task.due_at else '' }}">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save changes</button>
+        </form>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="empty-state"><i class="bi bi-clipboard-check"></i>No tasks logged yet. Add your first one above.</div>
+{% endif %}
+
+<hr class="section-divider">
+
+{% if task_list.owner_id == current_user.id %}
+<h2><i class="bi bi-people"></i> Share this list</h2>
+<div class="card">
+    <form method="POST" action="{{ url_for('share_list', list_id=task_list.id) }}" class="form-row">
+        <input type="text" name="username" placeholder="Username to invite" required style="flex:1;">
+        <button type="submit" class="btn btn-ghost"><i class="bi bi-send"></i> Share</button>
+    </form>
+</div>
+
+<div style="margin-top:20px;">
+    <form method="POST" action="{{ url_for('delete_list', list_id=task_list.id) }}"
+          onsubmit="return confirm('Delete this entire list? This cannot be undone.');">
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Delete this list</button>
+    </form>
+</div>
+{% endif %}
+
+<script>
+    // Toggle inline edit panels
+    document.querySelectorAll('.edit-panel').forEach(panel => {
+        panel.classList.add('js-panel');
+    });
+</script>
+<style>
+    .edit-panel.open, [id^="edit-"].open { display: block !important; }
+</style>
+{% endblock %}

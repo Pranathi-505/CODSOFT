@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Sign up — Logline{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <h1>Start your log</h1>
+    <p class="subtitle">Create an account to sync your tasks anywhere.</p>
+
+    <div class="card">
+        <form method="POST">
+            <div class="form-group">
+                <label for="display_name">Display name</label>
+                <input type="text" id="display_name" name="display_name" placeholder="e.g. Pranathi" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required minlength="6">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">
+                <i class="bi bi-person-plus"></i> Create account
+            </button>
+        </form>
+    </div>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</div>
+{% endblock %}

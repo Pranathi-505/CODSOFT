@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Your lists — Logline{% endblock %}
+{% block content %}
+<h1>Your lists</h1>
+<p class="subtitle">Everything here is saved centrally — open Logline from any device and it's up to date.</p>
+
+<div class="card" style="margin-bottom: 32px;">
+    <form method="POST" action="{{ url_for('new_list') }}" class="form-row">
+        <input type="text" name="name" placeholder="New list name, e.g. Job Applications" required style="flex:1;">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Create</button>
+    </form>
+</div>
+
+<h2><i class="bi bi-folder2"></i> Owned by you</h2>
+{% if owned %}
+<div class="list-grid">
+    {% for l in owned %}
+    <a href="{{ url_for('list_detail', list_id=l.id) }}" class="list-card">
+        <div class="list-name">{{ l.name }}</div>
+        <div class="list-meta">{{ l.tasks|length }} task{{ 's' if l.tasks|length != 1 else '' }}</div>
+        {% if l.shared_with %}<div class="tag-shared">shared with {{ l.shared_with|length }}</div>{% endif %}
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-journal"></i>No lists yet. Create your first one above.</div>
+{% endif %}
+
+<hr class="section-divider">
+
+<h2><i class="bi bi-people"></i> Shared with you</h2>
+{% if shared %}
+<div class="list-grid">
+    {% for l in shared %}
+    <a href="{{ url_for('list_detail', list_id=l.id) }}" class="list-card">
+        <div class="list-name">{{ l.name }}</div>
+        <div class="list-meta">by {{ l.owner.display_name }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><i class="bi bi-inbox"></i>No lists have been shared with you yet.</div>
+{% endif %}
+{% endblock %}
